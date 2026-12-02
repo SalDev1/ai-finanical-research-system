@@ -3,7 +3,6 @@ from app.repositories.source_repository import (
     SourceRepository
 )
 from app.db.models import Source
-
 class SourceRegistry: 
     def __init__(self, db : AsyncSession):
         self.db=db
