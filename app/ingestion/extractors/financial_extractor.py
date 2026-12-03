@@ -1,9 +1,11 @@
 from datetime import date, datetime
 
+from app.ingestion.clients.sec_client import SECClient
 from app.ingestion.validators.financial_validators import FinancialValidator
 class FinancialExtractor:
     # Fetching financial metrics from the SEC company facts data using predefined tags.
     financial_validator = FinancialValidator()
+    sec = SECClient()
 
     METRIC_TAGS = {
         "revenue": [
@@ -52,7 +54,24 @@ class FinancialExtractor:
             f"{accession_number}-index.htm"
         )
 
-    def normailze_finanical_facts(self, extracted_facts, company_facts_results): 
+    def fetch_params_for_filling_report(self, accession_number : str, submission_records : str):
+        """Return filing parameters for a matching accession number in recent filings."""
+        recent = submission_records.get("filings", {}).get("recent", {})
+        accession_numbers = recent.get("accessionNumber", [])
+        primary_documents = recent.get("primaryDocument", [])
+    
+        for index, record in enumerate(accession_numbers):
+            if record == accession_number:
+                if index < len(primary_documents):
+                    return {
+                        "accession_number": accession_number,
+                        "primary_document": primary_documents[index],
+                    }
+                return None
+        return None
+
+
+    async def normailze_finanical_facts(self, extracted_facts, company_facts_results, submissions_results): 
         # This func normalizes the extracted financial metrics into a structured format.
         normalized_records = []
         for metric, fact_data in extracted_facts.items():
@@ -65,7 +84,7 @@ class FinancialExtractor:
 
             for observation in fact_data["units"]['USD']:
                 # Data Validation: Ensure that the observation has the required fields and valid data.
-                if not self.financial_validator.validate(observation):
+                if not self.financial_validator.validate(observation, submissions_results):
                     # print(f"Invalid financial record: {observation}")
                     continue
 
@@ -91,6 +110,11 @@ class FinancialExtractor:
                 start_date = datetime.fromisoformat(start) if start else None
                 end_date = datetime.fromisoformat(end) if end else None
                 filling_date = datetime.fromisoformat(observation.get("filed")) if observation.get("filed") else None
+
+                params_for_filling_report = self.fetch_params_for_filling_report(observation.get("accn"), submissions_results);
+                actual_filing = await self.sec.get_actual_filling(company_facts_results["company_cik"], params_for_filling_report["accession_number"], params_for_filling_report["primary_document"])
+
+                print(f"Fetching actual filing report for accession number {observation.get('accn')}, {params_for_filling_report['accession_number']}, {actual_filing}")
 
                 record = {
                     "metric": metric,

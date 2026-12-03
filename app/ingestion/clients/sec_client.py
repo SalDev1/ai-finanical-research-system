@@ -3,6 +3,7 @@ from app.ingestion.company_registry import COMPANIES
 
 class SECClient:
     BASE_URL = "https://data.sec.gov"
+    SEC_ARCHIVE_BASE_URL = "https://www.sec.gov/Archives/edgar/data"
     def __init__(self):
         self.headers = {
             "User-Agent": "FinancialResearchSystem salthecoder11@gmail.com"
@@ -50,13 +51,11 @@ class SECClient:
             return response.json()
 
     async def get_actual_filling(self, cik: str, accession_number: str, primary_document: str):
-        get_company_cik = COMPANIES.get(cik, {}).get("cik", "Unknown CIK")
-        formatted_cik = str(get_company_cik).zfill(10)
         accession_without_dashes = accession_number.replace("-", "")
         url = (
-            f"{self.BASE_URL}/Archives/edgar/data/"
-            f"{formatted_cik}/{accession_without_dashes}/"
-            f"{primary_document}.json"
+            f"{self.SEC_ARCHIVE_BASE_URL}/"
+            f"{int(cik)}/{accession_without_dashes}/"
+            f"{primary_document}"
         )
         async with httpx.AsyncClient(
             timeout=30.0,
@@ -64,4 +63,11 @@ class SECClient:
         ) as client:
             response = await client.get(url)
             response.raise_for_status()
-            return response.json()
+            print(f"Getting filing report for {url} : {response}")
+            return {
+                "cik": cik,
+                "accession_number": accession_number,
+                "primary_document": primary_document,
+                "url": url,
+                "content": response.text,
+            }
