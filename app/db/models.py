@@ -217,10 +217,10 @@ class Source(Base):
     title :  Mapped[str] = mapped_column(Text, nullable=False)
     publisher:  Mapped[str] = mapped_column(Text, nullable=False)
     url : Mapped[str] = mapped_column(Text, nullable=False)
-    source_type : Mapped[str] = mapped_column(Text, nullable=False)
-    publication_date : Mapped[date] = mapped_column(Date, nullable=True)
-    retrieved_at : Mapped[date] = mapped_column(Date, nullable=True)
-    content_hash : Mapped[str] = mapped_column(Text, nullable=False)
+    accession_number : Mapped[str] = mapped_column(Text, nullable=False)
+    filing_date : Mapped[date] = mapped_column(Date, nullable=False)
+    form_type : Mapped[str] = mapped_column(String(20), nullable=False)
+    created_at:  Mapped[date] = mapped_column(Date, nullable=False)
 
 class EvidenceRecord(Base):
     """Evidence discovered during a research job or task."""
@@ -228,13 +228,9 @@ class EvidenceRecord(Base):
     id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True), primary_key=True, default=uuid4
     )
-    research_job_id: Mapped[UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("research_jobs.id"), nullable=False
-    )
     source_id : Mapped[UUID | None] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("sources.id"), nullable=False
     ) 
     content :  Mapped[str] = mapped_column(String, nullable=False)
     evidence_type :  Mapped[str] = mapped_column(String, nullable=False)
-    locator :  Mapped[str] = mapped_column(String, nullable=False)
-    retrieved_at : Mapped[date] = mapped_column(Date, nullable=False)
+    created_at:  Mapped[date] = mapped_column(Date, nullable=False)

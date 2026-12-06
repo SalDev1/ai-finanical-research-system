@@ -15,7 +15,6 @@ class ResearchRepository:
         print(f"Payload received in repository: {payload}")
 
         # Also saving research job over here.
-
         research_job = ResearchJob(request_payload=payload, status="queued", current_stage= "received", plan_version=1, iteration_count=0, budget_limit=1000.00, budget_used=0.00, deadline_at=datetime.now(timezone.utc) + timedelta(hours=1))
         self.db.add(research_job)
         await self.db.commit()

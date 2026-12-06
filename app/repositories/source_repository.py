@@ -1,4 +1,4 @@
-"""Evidence repository."""
+"""Source repository."""
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import Source
@@ -9,15 +9,16 @@ class SourceRepository:
 
     async def save_source(self, payload : dict) -> Source:
         "Save a new evidence record in the db"
-        evidence_payload = Source(**payload)
-        self.db.add(evidence_payload)
+        source_payload = Source(**payload)
+        print(f"Saving source record in DB")
+        self.db.add(source_payload)
         await self.db.commit()
-        await self.db.refresh(evidence_payload)
-        return evidence_payload
+        await self.db.refresh(source_payload)
+        return source_payload
 
-    async def get_source_record(self, evidence_id : str) -> Source | None:
-        "Get evidence record using it's ID" 
+    async def get_source_record(self, source_id : str) -> Source | None:
+        "Get source record using it's ID" 
         source_record = await self.db.execute(
-            select(Source).where(Source.id == evidence_id)
+            select(Source).where(Source.id == source_id)
         )
         return source_record

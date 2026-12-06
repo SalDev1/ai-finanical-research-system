@@ -108,30 +108,31 @@ async def process_job(research_id):
             extract_facts_results = extractor.extract(company_facts_results["company_facts"])
             print(f"Extracted facts for {company_name}: {extract_facts_results['revenue']}")
 
-            normalized_financial_facts = await extractor.normailze_finanical_facts(extract_facts_results, company_facts_results, submissions_results);
+            normalized_records = await extractor.normailze_finanical_facts(extract_facts_results, company_facts_results, submissions_results);
             job.status = "data_validation_completed"
             job.current_stage = "data_validation_completed"
 
-            print(f"Normalized financial facts for {company_name}: {len(normalized_financial_facts)}")
-
+            print(f"Normalized financial facts for {company_name}: {len(normalized_records[0])}")
             company_record = await company_service.create_company({"name": company_name, "ticker": company_facts_results["company_ticker"], "cik": company_facts_results["company_cik"], "created_at": datetime.now()})
 
             # Attaching company_id to each financial record before storing them in the database as foreign key reference.
-            for record in normalized_financial_facts : 
+            for record in normalized_records[0] : 
                 record["company_id"] = company_record.id
 
-            print(f"Saving {len(normalized_financial_facts)} financial records for company {company_name} to the database.")
+            print(f"Saving {len(normalized_records[0])} financial records for company {company_name} to the database.")
 
-            print(f"Record type: {type(normalized_financial_facts)}")
-            print(f"First record type: {type(normalized_financial_facts[0]) if normalized_financial_facts else None}")
-            db_financial_records = await company_service.save_financial_records(normalized_financial_facts)
+            print(f"Record type: {type(normalized_records[0])}")
+            print(f"First record type: {type(normalized_records[0][0]) if normalized_records[0] else None}")
+
+            # Saving normalized financial records to the database using the CompanyService.
+            await company_service.save_financial_records(normalized_records[0])
 
             job.status = "data_ingestion_completed"
             job.current_stage = "data_ingestion_completed"
 
             time.sleep(5)
             # # Analyse financial data using the FinancialAnalysis class.
-            analyzer.analyze(normalized_financial_facts)
+            analyzer.analyze(normalized_records[0])
 
             job.status = "completed"
             job.current_stage = "completed"

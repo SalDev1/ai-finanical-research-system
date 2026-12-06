@@ -73,7 +73,9 @@ class FinancialExtractor:
 
     async def normailze_finanical_facts(self, extracted_facts, company_facts_results, submissions_results): 
         # This func normalizes the extracted financial metrics into a structured format.
-        normalized_records = []
+        normalized_financial_records = []
+        normalized_source_records = []
+
         for metric, fact_data in extracted_facts.items():
             period_type = self.METRIC_TYPES.get(metric)
 
@@ -114,9 +116,9 @@ class FinancialExtractor:
                 params_for_filling_report = self.fetch_params_for_filling_report(observation.get("accn"), submissions_results);
                 actual_filing = await self.sec.get_actual_filling(company_facts_results["company_cik"], params_for_filling_report["accession_number"], params_for_filling_report["primary_document"])
 
-                print(f"Fetching actual filing report for accession number {observation.get('accn')}, {params_for_filling_report['accession_number']}, {actual_filing}")
+                print(f"Fetching actual filing report for accession number {observation.get('accn')}, {params_for_filling_report['accession_number']}")
 
-                record = {
+                finanical_fact_record = {
                     "metric": metric,
                     "value": observation["val"],
                     "unit": 'USD',
@@ -129,7 +131,17 @@ class FinancialExtractor:
                     "filing_date": filling_date,
                     "accession_number": observation.get("accn"),
                     "source": "SEC EDGAR",
-                    "source_url": self.building_sec_url(company_facts_results["company_cik"], observation.get("accn"))
+                } 
+                source_record = {
+                    "title": f"{company_facts_results['company_name']} {observation.get('form')} Filing",
+                    "publisher": "SEC EDGAR",
+                    "url": actual_filing['url'],
+                    "filing_date": filling_date,
+                    "accession_number": observation.get("accn"),
+                    "primary_document" : actual_filing['primary_document'],
+                    "form_type" : "10-K"
                 }
-                normalized_records.append(record)
-        return normalized_records
+                normalized_source_records.append(source_record)
+                normalized_financial_records.append(finanical_fact_record)
+ 
+        return [normalized_financial_records, normalized_source_records]
