@@ -220,7 +220,9 @@ class Source(Base):
     accession_number : Mapped[str] = mapped_column(Text, nullable=False)
     filing_date : Mapped[date] = mapped_column(Date, nullable=False)
     form_type : Mapped[str] = mapped_column(String(20), nullable=False)
-    created_at:  Mapped[date] = mapped_column(Date, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
 class EvidenceRecord(Base):
     """Evidence discovered during a research job or task."""
@@ -233,4 +235,6 @@ class EvidenceRecord(Base):
     ) 
     content :  Mapped[str] = mapped_column(String, nullable=False)
     evidence_type :  Mapped[str] = mapped_column(String, nullable=False)
-    created_at:  Mapped[date] = mapped_column(Date, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

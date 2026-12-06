@@ -11,6 +11,7 @@ from app.ingestion.clients.sec_client import SECClient
 from app.ingestion.extractors.financial_extractor import FinancialExtractor
 from app.services.company_service import CompanyService
 from app.services.research_service import ResearchService
+from app.services.source_service import SourceService
 
 # Implementating PostgresDB Backend Job Queue --> Using Postgres SKIP LOCKED Concept which
 # helps in achieving atomicity and concurrency control when multiple workers are trying to claim jobs from the queue.
@@ -69,6 +70,7 @@ async def process_job(research_id):
             company_service = CompanyService(db)
             analyzer = FinancialAnalysis()
             research_service = ResearchService(db)
+            source_service = SourceService(db)
 
             if not job or job.status != 'running':
                 return 
@@ -119,8 +121,11 @@ async def process_job(research_id):
             for record in normalized_records[0] : 
                 record["company_id"] = company_record.id
 
-            print(f"Saving {len(normalized_records[0])} financial records for company {company_name} to the database.")
+            # Saving normalized source records to the database using the SourceService with Evidence
+            for source_record in normalized_records[1] :
+                await source_service.save_source_with_evidence(source_record)
 
+            print(f"Saving {len(normalized_records[0])} financial records for company {company_name} to the database.")
             print(f"Record type: {type(normalized_records[0])}")
             print(f"First record type: {type(normalized_records[0][0]) if normalized_records[0] else None}")
 

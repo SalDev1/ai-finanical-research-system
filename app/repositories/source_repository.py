@@ -16,9 +16,9 @@ class SourceRepository:
         await self.db.refresh(source_payload)
         return source_payload
 
-    async def get_source_record(self, source_id : str) -> Source | None:
+    async def get_source_record(self, accession_number : str) -> Source | None:
         "Get source record using it's ID" 
         source_record = await self.db.execute(
-            select(Source).where(Source.id == source_id)
+            select(Source).where(Source.accession_number == accession_number)
         )
         return source_record

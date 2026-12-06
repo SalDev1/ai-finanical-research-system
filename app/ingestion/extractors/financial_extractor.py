@@ -1,5 +1,4 @@
 from datetime import date, datetime
-
 from app.ingestion.clients.sec_client import SECClient
 from app.ingestion.validators.financial_validators import FinancialValidator
 class FinancialExtractor:
@@ -131,6 +130,7 @@ class FinancialExtractor:
                     "filing_date": filling_date,
                     "accession_number": observation.get("accn"),
                     "source": "SEC EDGAR",
+                    "source_url": actual_filing['url'],
                 } 
                 source_record = {
                     "title": f"{company_facts_results['company_name']} {observation.get('form')} Filing",
@@ -138,8 +138,8 @@ class FinancialExtractor:
                     "url": actual_filing['url'],
                     "filing_date": filling_date,
                     "accession_number": observation.get("accn"),
-                    "primary_document" : actual_filing['primary_document'],
-                    "form_type" : "10-K"
+                    "form_type" : "10-K",
+                    "created_at": datetime.now()
                 }
                 normalized_source_records.append(source_record)
                 normalized_financial_records.append(finanical_fact_record)
