@@ -24,36 +24,16 @@ class CompanyRepository:
         )
         return result.scalar_one_or_none()
 
-    
     async def add_financial_facts(self, records : list[FinancialFact]) -> list[FinancialFact]:
-        try:
-            # records --> List of dictionaries by default
-            # # Convert the list of dictionaries to FinancialFact (Accept by SQLAlchemy ORM models) instances
-            # financial_facts = [
-            #     FinancialFact(**record)
-            #     for record in records
-            # ]
-            # # Convert ORM objects into dictionaries for bulk INSERT
-            # values = [
-            #     {
-            #         column.name: getattr(ft, column.name)
-            #         for column in FinancialFact.__table__.columns
-            #         if column.name != "id"
-            #     }
-            #     for ft in financial_facts
-            # ]
-
-            # if not values:
-            #     return []
-            stmt = insert(FinancialFact).values(records)
-            stmt = stmt.on_conflict_do_nothing(
+        """Add financial facts to the database."""
+        stmt = (
+            insert(FinancialFact)
+            .values(records)
+            .on_conflict_do_nothing(
                 constraint="uq_financial_facts_unique_observation"
             )
-            # self.db.add_all(financial_facts)
-            await self.db.execute(stmt)
-            await self.db.commit()
-            return records
-
-        except Exception:
-            await self.db.rollback()
-            raise
+            .returning(FinancialFact)
+        )
+        result = await self.db.execute(stmt)
+        financial_facts = result.scalars().all()
+        return financial_facts

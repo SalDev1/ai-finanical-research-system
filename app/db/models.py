@@ -223,6 +223,12 @@ class Source(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+    __table_args__ = (
+        UniqueConstraint(
+            "accession_number",
+            name="uq_source_accession_number",
+        ),
+    )
 
 class EvidenceRecord(Base):
     """Evidence discovered during a research job or task."""
