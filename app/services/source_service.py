@@ -14,15 +14,15 @@ class SourceService:
         self.evidence_service = EvidenceService(db)
 
     async def save_source_with_evidence(self, payload : dict) -> Source:
-        new_source_record = await self.repository.save_source(payload)
+        source_record = await self.repository.save_source(payload)
         # Saving Evidence Record in DB with source id as foreign key reference.
-        print(f"Saving evidence record for source id: {new_source_record.id} and accession number: {new_source_record.accession_number}")
+        print(f"Saving evidence record for source id: {source_record.id} and accession number: {source_record.accession_number}")
         evidence_payload = {
-            "source_id": new_source_record.id,
+            "source_id": source_record.id,
             "evidence_type": "source",
             "content": payload.get('url'),
             "created_at": datetime.now()
         }
         await self.evidence_service.save_new_evidence_record(evidence_payload)
-        return new_source_record
+        return source_record
         

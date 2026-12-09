@@ -37,3 +37,10 @@ class CompanyRepository:
         result = await self.db.execute(stmt)
         financial_facts = result.scalars().all()
         return financial_facts
+
+    async def get_financial_facts_by_company_id(self, company_id: int) -> list[FinancialFact]:
+        """Retrieve financial facts for a specific company by its ID."""
+        result = await self.db.execute(
+            select(FinancialFact).where(FinancialFact.company_id == company_id)
+        )
+        return result.scalars().all()

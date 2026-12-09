@@ -117,10 +117,6 @@ async def process_job(research_id):
             print(f"Normalized financial facts for {company_name}: {len(normalized_records[0])}")
             company_record = await company_service.create_company({"name": company_name, "ticker": company_facts_results["company_ticker"], "cik": company_facts_results["company_cik"], "created_at": datetime.now()})
 
-            # Attaching company_id to each financial record before storing them in the database as foreign key reference.
-            for record in normalized_records[0] : 
-                record["company_id"] = company_record.id
-
             # Saving normalized source records to the database using the SourceService with Evidence
             for source_record in normalized_records[1] :
                 await source_service.save_source_with_evidence(source_record)
@@ -128,6 +124,12 @@ async def process_job(research_id):
             print(f"Saving {len(normalized_records[0])} financial records for company {company_name} to the database.")
             print(f"Record type: {type(normalized_records[0])}")
             print(f"First record type: {type(normalized_records[0][0]) if normalized_records[0] else None}")
+
+            # Attaching company_id to each financial record before storing them in the database as foreign key reference.
+            for record in normalized_records[0] : 
+                source_record = await source_service.repository.get_source_record(record.get("accession_number"))
+                record["company_id"] = company_record.id
+                record["source_id"] = source_record.id
 
             # Saving normalized financial records to the database using the CompanyService.
             await company_service.save_financial_records(normalized_records[0])

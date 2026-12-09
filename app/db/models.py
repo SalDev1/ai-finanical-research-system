@@ -194,8 +194,8 @@ class FinancialFact(Base):
     filing_date: Mapped[date] = mapped_column(Date, nullable=True)
     source: Mapped[str] = mapped_column(Text, nullable=False)
     source_url: Mapped[str] = mapped_column(String(200), nullable=False)
-    evidence_id : Mapped[UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("evidence_records.id"), nullable=True)
+    source_id : Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("sources.id"), nullable=True)
 
     __table_args__ = (
         UniqueConstraint(

@@ -37,7 +37,7 @@ class SourceRepository:
 
     
     async def get_source_record(self, accession_number : str) -> Source | None:
-        "Get source record using it's ID" 
+        "Get source record based on accession number" 
         source_record = await self.db.execute(
             select(Source).where(Source.accession_number == accession_number)
         )

@@ -217,4 +217,7 @@ class FinancialAnalysis:
 
         print(f"Analysis results for : {fy_results}")
         print(f"YOY Margin Results : {assest_growth_results}")
-        return fy_results
+        return {
+            "revenue_growth": revenue_growth_results,
+            "net_income_growth": net_income_growth_results,
+        }

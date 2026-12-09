@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.db.models import FinancialFact
 from app.repositories.company_repository import (
     CompanyRepository
 )
@@ -23,3 +24,11 @@ class CompanyService:
         # Save financial records to the database.
         records = await self.repository.add_financial_facts(records)
         return records
+
+    async def get_financial_records(self, company_name : str) -> list[FinancialFact]:
+        company_record = await self.repository.get_company_by_name(company_name)
+        if not company_record:
+            print(f"No company record found for name: {company_name}")
+            return []
+        financial_records = await self.repository.get_financial_facts_by_company_id(company_record.id)
+        return financial_records
