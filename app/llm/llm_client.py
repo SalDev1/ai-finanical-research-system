@@ -11,4 +11,15 @@ class LLMClient():
         from the user's financial question.
         """
         pass
+
+    @abstractmethod
+    async def generate_research_plan(
+        self,
+        research_report_context : dict
+    ) -> dict:
+        """
+            Generate a structured research report
+            from the generated research report context.
+        """
+        pass
        

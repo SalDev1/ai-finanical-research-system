@@ -13,6 +13,7 @@ from app.services.company_service import CompanyService
 from app.services.research_service import ResearchService
 from app.services.source_service import SourceService
 from app.services.report_context_builder import ReportContextBuilder
+from app.services.report_service import ReportService
 
 # Implementating PostgresDB Backend Job Queue --> Using Postgres SKIP LOCKED Concept which
 # helps in achieving atomicity and concurrency control when multiple workers are trying to claim jobs from the queue.
@@ -71,6 +72,7 @@ async def process_job(research_id):
             analyzer = FinancialAnalysis()
             research_service = ResearchService(db)
             source_service = SourceService(db)
+            report_service = ReportService(db)
             report_builder = ReportContextBuilder(db)
 
             if not job or job.status != 'running':
@@ -145,9 +147,9 @@ async def process_job(research_id):
             print(f"Company record details : {company_record}")
 
             # Generating Final Research Report
-            research_report = await report_builder.build(company_record, user_question, analysis_results)
-            job.status = "report_context_generated"
-            job.current_stage = "report_context_generated"
+            research_report = await report_service.generate_research_report(company_record, user_question, analysis_results)
+            job.status = "research_report_generated"
+            job.current_stage = "research_report_generated"
             print(f"Final research report : {research_report['research_question']}") 
 
             job.status = "completed"

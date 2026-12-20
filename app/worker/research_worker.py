@@ -1,9 +1,8 @@
 import asyncio
 
-from app.llm.hugging_face_client import HuggingFaceLLMClient
+from app.llm.llm_instance import llm_huggingface_client
 from app.services.research_planner import ResearchPlanner
 
-llm_huggingface_client = HuggingFaceLLMClient()
 planner = ResearchPlanner(llm_huggingface_client)
 
 async def run_research(question : str) : 

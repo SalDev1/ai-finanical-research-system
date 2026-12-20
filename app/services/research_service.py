@@ -4,10 +4,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.repositories.research_repository import (
     ResearchRepository
 )
-from app.llm.hugging_face_client import HuggingFaceLLMClient
+from app.llm.llm_instance import llm_huggingface_client
 from app.services.research_planner import ResearchPlanner
 
-llm_huggingface_client = HuggingFaceLLMClient()
 planner = ResearchPlanner(llm_huggingface_client)
 class ResearchService:
     # The service is responsible for coordinating the application logic.
