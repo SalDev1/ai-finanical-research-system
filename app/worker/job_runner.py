@@ -12,6 +12,7 @@ from app.ingestion.extractors.financial_extractor import FinancialExtractor
 from app.services.company_service import CompanyService
 from app.services.research_service import ResearchService
 from app.services.source_service import SourceService
+from app.services.report_context_builder import ReportContextBuilder
 
 # Implementating PostgresDB Backend Job Queue --> Using Postgres SKIP LOCKED Concept which
 # helps in achieving atomicity and concurrency control when multiple workers are trying to claim jobs from the queue.
@@ -20,7 +21,6 @@ from app.services.source_service import SourceService
 async def claim_next_job(db, worker_id: str):
     async with AsyncSessionLocal() as db:
         async with db.begin():
-
             statement = (
                 select(ResearchJob)
                 .where(
@@ -71,6 +71,7 @@ async def process_job(research_id):
             analyzer = FinancialAnalysis()
             research_service = ResearchService(db)
             source_service = SourceService(db)
+            report_builder = ReportContextBuilder(db)
 
             if not job or job.status != 'running':
                 return 
@@ -78,7 +79,7 @@ async def process_job(research_id):
             print(f"Processing job {research_id}...")
             #  Simulate research execution
             user_question = job.request_payload.get("question");
-            print(f"Executing research for {user_question}...")
+            # print(f"Executing research for {user_question}...")
 
             # Generate Research Plan using QWEN LLM Model
             # generated_research_plan = await research_service.execute_research_plan(user_question)
@@ -99,31 +100,31 @@ async def process_job(research_id):
             job.status = "company_facts_fetched"
             job.current_stage = "company_facts_fetched"
 
-            print(f"Fetched facts for {company_name}")
+            # print(f"Fetched facts for {company_name}")
 
             submissions_results = await sec.get_submissions(company_name)
             job.status = "submissions_fetched"
             job.current_stage = "submissions_fetched"
 
-            print(f"Fetched submissions for {company_name}")
+            # print(f"Fetched submissions for {company_name}")
            
             extract_facts_results = extractor.extract(company_facts_results["company_facts"])
-            print(f"Extracted facts for {company_name}: {extract_facts_results['revenue']}")
+            # print(f"Extracted facts for {company_name}: {extract_facts_results['revenue']}")
 
             normalized_records = await extractor.normailze_finanical_facts(extract_facts_results, company_facts_results, submissions_results);
             job.status = "data_validation_completed"
             job.current_stage = "data_validation_completed"
 
-            print(f"Normalized financial facts for {company_name}: {len(normalized_records[0])}")
+            # print(f"Normalized financial facts for {company_name}: {len(normalized_records[0])}")
             company_record = await company_service.create_company({"name": company_name, "ticker": company_facts_results["company_ticker"], "cik": company_facts_results["company_cik"], "created_at": datetime.now()})
 
             # Saving normalized source records to the database using the SourceService with Evidence
             for source_record in normalized_records[1] :
                 await source_service.save_source_with_evidence(source_record)
 
-            print(f"Saving {len(normalized_records[0])} financial records for company {company_name} to the database.")
-            print(f"Record type: {type(normalized_records[0])}")
-            print(f"First record type: {type(normalized_records[0][0]) if normalized_records[0] else None}")
+            # print(f"Saving {len(normalized_records[0])} financial records for company {company_name} to the database.")
+            # print(f"Record type: {type(normalized_records[0])}")
+            # print(f"First record type: {type(normalized_records[0][0]) if normalized_records[0] else None}")
 
             # Attaching company_id to each financial record before storing them in the database as foreign key reference.
             for record in normalized_records[0] : 
@@ -139,7 +140,15 @@ async def process_job(research_id):
 
             time.sleep(5)
             # # Analyse financial data using the FinancialAnalysis class.
-            analyzer.analyze(normalized_records[0])
+            analysis_results = analyzer.analyze(normalized_records[0])
+
+            print(f"Company record details : {company_record}")
+
+            # Generating Final Research Report
+            research_report = await report_builder.build(company_record, user_question, analysis_results)
+            job.status = "report_context_generated"
+            job.current_stage = "report_context_generated"
+            print(f"Final research report : {research_report['research_question']}") 
 
             job.status = "completed"
             job.current_stage = "completed"

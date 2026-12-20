@@ -5,6 +5,7 @@ from app.repositories.source_repository import (
 )
 from app.db.models import EvidenceRecord, Source
 from app.services.evidence_service import EvidenceService
+from uuid import UUID
 
 
 class SourceService: 
@@ -24,5 +25,9 @@ class SourceService:
             "created_at": datetime.now()
         }
         await self.evidence_service.save_new_evidence_record(evidence_payload)
+        return source_record
+
+    async def get_source_details_by_accession_number(self, accession_number : str) -> Source:
+        source_record = await self.repository.get_source_record(accession_number)
         return source_record
         

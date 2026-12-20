@@ -202,7 +202,7 @@ class FinancialAnalysis:
             assets_curr_year = fy_results[curr_year]["total_assets"]
 
             liability_to_asset_ratio = self.calculator.ratio(liabilities_curr_year, assets_curr_year)
-            print(f"Net Opeating Cash Flow Calculated : {liability_to_asset_ratio}")
+            # print(f"Net Opeating Cash Flow Calculated : {liability_to_asset_ratio}")
 
             yoy_liab_to_assest_ratio = {}
             yoy_liab_to_assest_ratio['metric'] = FinancialMetric.LIABILITY_TO_ASSET.value;
@@ -215,8 +215,8 @@ class FinancialAnalysis:
             liabilities_to_assest_results.append(yoy_liab_to_assest_ratio)
 
 
-        print(f"Analysis results for : {fy_results}")
-        print(f"YOY Margin Results : {assest_growth_results}")
+        # print(f"Analysis results for : {fy_results}")
+        # print(f"YOY Margin Results : {assest_growth_results}")
         return {
             "revenue_growth": revenue_growth_results,
             "net_income_growth": net_income_growth_results,
